@@ -2,7 +2,6 @@ import ipaddress
 from socket import socket, AF_INET, SOCK_STREAM
 from sys import argv
 import time
-import ipaddress
 from concurrent.futures import ThreadPoolExecutor
 
 if len(argv) > 1:
@@ -25,10 +24,12 @@ def scan_port(cible, port):
     resultat = prise.connect_ex((cible, port))
     prise.close()
     return port if resultat == 0 else None
+
+
 time_debut = time.perf_counter()
 
-with ThreadPoolExecutor(max_workers=250) as executor:
-    ports_ouverts = list(executor.map(lambda port: scan_port(cible, port), range(1, 65536)))
+with ThreadPoolExecutor(max_workers=100) as executor:
+    ports_ouverts = list(executor.map(lambda port: scan_port(cible, port), range(1, 1025)))
 ports_ouverts = [port for port in ports_ouverts if port is not None]
 time_fin = time.perf_counter()
 nb_ports_ouverts = len(ports_ouverts)
