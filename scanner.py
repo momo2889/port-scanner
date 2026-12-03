@@ -22,17 +22,23 @@ def scan_port(cible, port):
     prise = socket(AF_INET, SOCK_STREAM)
     prise.settimeout(0.5)
     resultat = prise.connect_ex((cible, port))
+    if resultat != 0:
+        return None
+    try:
+        banniere = prise.recv(1024).decode(errors="ignore").strip()
+    except OSError:
+        banniere = ""
     prise.close()
-    return port if resultat == 0 else None
-
+    return port, banniere
 
 time_debut = time.perf_counter()
 
 with ThreadPoolExecutor(max_workers=100) as executor:
-    ports_ouverts = list(executor.map(lambda port: scan_port(cible, port), range(1, 1025)))
-ports_ouverts = [port for port in ports_ouverts if port is not None]
+    resultats= list(executor.map(lambda port: scan_port(cible, port), range(1, 1025)))
+ports_ouverts = [r for r in resultats if r is not None]
 time_fin = time.perf_counter()
 nb_ports_ouverts = len(ports_ouverts)
-print("Ports ouverts :", ports_ouverts)
+for port, banniere in ports_ouverts:
+    print(f"Port {port} ouvert : {banniere}")
 print(f"Nombre de ports ouverts : {nb_ports_ouverts}")
 print(f"Durée du scan : {time_fin - time_debut:.2f} secondes")
